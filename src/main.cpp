@@ -40,6 +40,8 @@ int main(int argc, char* argv[]) {
         std::fprintf(stderr, "cannot load ROM: %s\n", argv[1]);
         return 1;
     }
+    std::printf("ROM loaded: %zu bytes\n", chip8.romSize());
+    std::fflush(stdout); // 출력이 바로 보이도록
 
     if (SDL_Init(SDL_INIT_VIDEO) != 0) {
         std::fprintf(stderr, "SDL_Init failed: %s\n", SDL_GetError());

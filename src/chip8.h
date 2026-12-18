@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <string>
 
@@ -16,6 +17,9 @@ public:
 
     // ROM 파일을 메모리 0x200 번지부터 읽어 들인다. 실패하면 false.
     bool loadRom(const std::string& path);
+
+    // 읽어 들인 ROM 크기(바이트)
+    std::size_t romSize() const { return romSize_; }
 
     // 명령어 하나 실행: 가져오기(fetch) → 해석(decode) → 실행(execute)
     void cycle();
@@ -33,12 +37,23 @@ public:
     std::array<bool, 16> keys{};
 
 private:
-    std::array<std::uint8_t, kWidth * kHeight> display_{};
+    // 프로그램(ROM)은 0x200 번지부터 올라간다.
+    // 0x000~0x1FF 는 원래 CHIP-8 해석기 자신이 쓰던 자리라 비워 둔다.
+    static constexpr std::uint16_t kStartAddress = 0x200;
+    // 0~F 글꼴을 넣어 두는 자리 (관례상 0x050)
+    static constexpr std::uint16_t kFontAddress = 0x050;
 
-    // TODO(1단계): CHIP-8 의 상태를 여기에 선언한다.
-    //   - 메모리 4KB (4096 바이트)
-    //   - 범용 레지스터 V0~VF (16개, 8비트)
-    //   - 인덱스 레지스터 I (16비트), 프로그램 카운터 PC (16비트)
-    //   - 스택 (16단계) 과 스택 포인터
-    //   - 딜레이 타이머, 사운드 타이머 (8비트)
+    std::array<std::uint8_t, 4096> memory_{}; // 메모리 4KB. {} 는 전부 0으로 채운다는 뜻
+    std::array<std::uint8_t, 16> v_{};        // 범용 레지스터 V0~VF (VF 는 계산 결과 표시용)
+    std::uint16_t i_ = 0;                     // 인덱스 레지스터 I: 메모리 주소를 담는다
+    std::uint16_t pc_ = kStartAddress;        // 프로그램 카운터: 다음에 실행할 명령어 주소
+
+    std::array<std::uint16_t, 16> stack_{};   // 서브루틴에서 돌아올 주소를 쌓아 두는 곳
+    std::uint8_t sp_ = 0;                     // 스택 포인터: 스택에 몇 개 쌓였는지
+
+    std::uint8_t delayTimer_ = 0;             // 60Hz 로 줄어드는 타이머 (게임 속도 조절용)
+    std::uint8_t soundTimer_ = 0;             // 0보다 크면 삐 소리
+
+    std::array<std::uint8_t, kWidth * kHeight> display_{};
+    std::size_t romSize_ = 0;
 };
