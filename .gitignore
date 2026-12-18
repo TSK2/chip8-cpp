@@ -1,0 +1,9 @@
+build/
+out/
+.vs/
+.vscode/
+vcpkg_installed/
+CMakeUserPresets.json
+*.ch8
+*.rom
+.DS_Store
